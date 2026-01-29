@@ -1,0 +1,11 @@
+# YouTube Video ID Dialing Sampler - Dependencies
+# Python 3.8+
+
+# Core dependencies
+innertube>=2.1.0          # YouTube InnerTube API wrapper (for API mode)
+requests>=2.25.0          # HTTP requests (for web-based mode)
+pandas>=1.3.0             # Data analysis and CSV handling
+
+# Optional but recommended
+matplotlib>=3.4.0         # For plotting results (optional)
+jupyter>=1.0.0            # For notebook-based analysis (optional)

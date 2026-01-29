@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Results directories
+dialing_results/
+**/dialing_results/
+
+# Data files (don't commit large datasets)
+*.csv
+*.jsonl
+*.json
+
+# Exception: allow sample/example data
+!example_data/*.csv
+!example_data/*.json
+
+# OS
+.DS_Store
+Thumbs.db
