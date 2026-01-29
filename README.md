@@ -354,7 +354,7 @@ If InnerTube API has issues, switch to web mode:
 python3 run_dialing.py --output ./results --use-web --max-runs 100
 ```
 
-Web mode is slower but more straightforward (direct HTTP checks).
+Web mode fetches full pages and parses HTML for video availability (~8x slower than API but more robust).
 
 ### Memory Issues
 Data is saved incrementally. If memory is still an issue:

@@ -11,13 +11,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class YouTubeWebChecker:
     """
-    Check video existence by directly hitting YouTube URLs.
+    Check video existence by fetching YouTube page and parsing response.
     
-    Alternative to InnerTube API - simpler and more direct.
-    Checks if https://www.youtube.com/watch?v={video_id} returns 200 (exists) or not.
+    Alternative to InnerTube API - fetches full HTML and checks for video status.
+    Detects availability by checking for '"status":"OK"' in HTML response.
+    Videos showing '"status":"ERROR"' or "Video unavailable" are not available.
     """
     
-    def __init__(self, max_retries: int = 2, retry_delay: float = 1.0, timeout: float = 5.0):
+    def __init__(self, max_retries: int = 2, retry_delay: float = 1.0, timeout: float = 10.0):
         """
         Initialize the web checker.
         
@@ -37,7 +38,7 @@ class YouTubeWebChecker:
     
     def check_single(self, video_id: str) -> bool:
         """
-        Check if a single video ID exists.
+        Check if a single video ID exists by fetching and parsing HTML.
         
         Args:
             video_id: YouTube video ID to check
@@ -49,20 +50,21 @@ class YouTubeWebChecker:
         
         for attempt in range(self.max_retries):
             try:
-                response = self.session.head(url, timeout=self.timeout, allow_redirects=True)
+                response = self.session.get(url, timeout=self.timeout, allow_redirects=True)
                 
-                # Check if video exists
-                # 200 = exists, 404 = not found
-                if response.status_code == 200:
+                # YouTube always returns 200, need to parse HTML content
+                html = response.text
+                
+                # Check for valid video indicators
+                if '"status":"OK"' in html:
                     return True
-                elif response.status_code == 404:
+                
+                # Check for error indicators
+                if '"status":"ERROR"' in html or '"reason":"Video unavailable"' in html:
                     return False
-                else:
-                    # Unexpected status, retry
-                    if attempt < self.max_retries - 1:
-                        time.sleep(self.retry_delay)
-                        continue
-                    return False
+                
+                # If neither found, assume unavailable (safer default)
+                return False
                     
             except requests.exceptions.Timeout:
                 if attempt < self.max_retries - 1:
